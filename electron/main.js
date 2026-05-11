@@ -522,6 +522,95 @@ ipcMain.handle('clear-database', (event, type) => {
   }
 });
 
+// IPC Handlers - Sourcing Tracking
+ipcMain.handle('get-sourcing-tracking', () => {
+  return database.db.prepare('SELECT * FROM sourcing_tracking ORDER BY created_at DESC').all();
+});
+
+ipcMain.handle('add-sourcing-tracking', (event, data) => {
+  const columns = Object.keys(data).join(', ');
+  const placeholders = Object.keys(data).map(() => '?').join(', ');
+  const values = Object.values(data);
+  
+  const stmt = database.db.prepare(`INSERT INTO sourcing_tracking (${columns}) VALUES (${placeholders})`);
+  const info = stmt.run(...values);
+  return info.lastInsertRowid;
+});
+
+ipcMain.handle('update-sourcing-tracking', (event, { id, ...data }) => {
+  const sets = Object.keys(data).map(key => `${key} = ?`).join(', ');
+  const values = [...Object.values(data), id];
+  
+  const stmt = database.db.prepare(`UPDATE sourcing_tracking SET ${sets} WHERE id = ?`);
+  const info = stmt.run(...values);
+  return info.changes > 0;
+});
+
+ipcMain.handle('delete-sourcing-tracking', (event, id) => {
+  const stmt = database.db.prepare('DELETE FROM sourcing_tracking WHERE id = ?');
+  const info = stmt.run(id);
+  return info.changes > 0;
+});
+
+ipcMain.handle('bulk-add-sourcing-tracking', (event, rows) => {
+  const insert = database.db.prepare(`
+    INSERT INTO sourcing_tracking (
+      order_release_mail_date, product, item_code, item_name_model, uom, planner_order_qty,
+      need_by_date_ship_1, need_by_date_ship_2, standard_time_expt_cny, required_time,
+      reason, concern_sourcing, concern_commercial, actual_order_qty, mail_for_pr_opening,
+      neg_standard_time, neg_actual_time, neg_delay_reason, pr_no, pr_approved_date,
+      pr_standard_time, pr_actual_time, pr_delay_reason, sourcing_po_opening_mail_date,
+      po_no, po_approved_date, po_standard_time, po_actual_time, po_delay_reason,
+      lc_tt_number, lc_tt_swift_date, lc_tt_standard_time, lc_tt_actual_time,
+      lc_tt_delay_reason, goods_ready_for_psi, prod_lead_time, prod_actual_time,
+      prod_delay_reason, psi_result, psi_lead_time, psi_actual_time, psi_delay_reason,
+      ship1_clearance_mail_date, ship1_quantity, ship1_booking_number,
+      ship1_forwarder_selection_time, ship1_etd, ship1_tt_time, ship1_eta,
+      ship1_customs_clearance_time, ship1_total_time, ship1_factory_receive_date,
+      ship1_actual_time, ship1_delay_reason, ship2_clearance_mail_date, ship2_quantity,
+      ship2_booking_number, ship2_forwarder_selection_time, ship2_etd, ship2_tt_time,
+      ship2_eta, ship2_customs_clearance_time, ship2_total_time, ship2_factory_receive_date,
+      ship2_actual_time, ship2_delay_reason
+    ) VALUES (
+      ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+      ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+      ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+    )
+  `);
+
+  const insertMany = database.db.transaction((data) => {
+    for (const row of data) {
+      insert.run(
+        row.order_release_mail_date, row.product, row.item_code, row.item_name_model, row.uom, row.planner_order_qty,
+        row.need_by_date_ship_1, row.need_by_date_ship_2, row.standard_time_expt_cny, row.required_time,
+        row.reason, row.concern_sourcing, row.concern_commercial, row.actual_order_qty, row.mail_for_pr_opening,
+        row.neg_standard_time, row.neg_actual_time, row.neg_delay_reason, row.pr_no, row.pr_approved_date,
+        row.pr_standard_time, row.pr_actual_time, row.pr_delay_reason, row.sourcing_po_opening_mail_date,
+        row.po_no, row.po_approved_date, row.po_standard_time, row.po_actual_time, row.po_delay_reason,
+        row.lc_tt_number, row.lc_tt_swift_date, row.lc_tt_standard_time, row.lc_tt_actual_time,
+        row.lc_tt_delay_reason, row.goods_ready_for_psi, row.prod_lead_time, row.prod_actual_time,
+        row.prod_delay_reason, row.psi_result, row.psi_lead_time, row.psi_actual_time, row.psi_delay_reason,
+        row.ship1_clearance_mail_date, row.ship1_quantity, row.ship1_booking_number,
+        row.ship1_forwarder_selection_time, row.ship1_etd, row.ship1_tt_time, row.ship1_eta,
+        row.ship1_customs_clearance_time, row.ship1_total_time, row.ship1_factory_receive_date,
+        row.ship1_actual_time, row.ship1_delay_reason, row.ship2_clearance_mail_date, row.ship2_quantity,
+        row.ship2_booking_number, row.ship2_forwarder_selection_time, row.ship2_etd, row.ship2_tt_time,
+        row.ship2_eta, row.ship2_customs_clearance_time, row.ship2_total_time, row.ship2_factory_receive_date,
+        row.ship2_actual_time, row.ship2_delay_reason
+      );
+    }
+    return data.length;
+  });
+
+  try {
+    const count = insertMany(rows);
+    return { success: true, count };
+  } catch (error) {
+    console.error('Bulk add sourcing error:', error);
+    return { success: false, error: error.message };
+  }
+});
+
 app.on('window-all-closed', function () {
   if (process.platform !== 'darwin') app.quit();
 });

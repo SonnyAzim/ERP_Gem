@@ -693,3 +693,70 @@ select {
   background-size: 1em;
   appearance: none;
 }
+
+/* Sourcing Tracking Table */
+.sourcing-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  background-color: #1a1a1a;
+  color: #e0e0e0;
+}
+
+.sourcing-table th, .sourcing-table td {
+  border: 1px solid #333;
+  padding: 6px;
+  min-width: 140px;
+  text-align: left;
+}
+
+.sourcing-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #252525;
+  text-align: center;
+}
+
+.header-group-row th {
+  font-weight: bold;
+  font-size: 0.85rem;
+  padding: 10px;
+  color: #333; /* For group headers, text color should be dark if background is light */
+}
+
+.bg-order-details { background-color: #E2EFDA !important; }
+.bg-negotiation { background-color: #FFF2CC !important; }
+.bg-pr { background-color: #CFE2F3 !important; }
+.bg-po { background-color: #D5E8D4 !important; }
+.bg-lc { background-color: #D9EAD3 !important; }
+.bg-prod { background-color: #FCE4D6 !important; }
+.bg-psi { background-color: #E2EFDA !important; }
+.bg-ship1 { background-color: #D9EAD3 !important; }
+.bg-ship2 { background-color: #CFE2F3 !important; }
+
+.sourcing-table input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 4px;
+  font-size: 0.75rem;
+  color: #e0e0e0;
+}
+
+.sourcing-table input:focus {
+  background: #2a2a2a;
+  outline: 1px solid var(--accent-color);
+}
+
+.sourcing-table input[type="date"] {
+  width: 100%;
+  color-scheme: dark;
+}
+
+.table-responsive {
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+}

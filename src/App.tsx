@@ -12,10 +12,12 @@ import MRPEngineMRP from './views/MRPEngineMRP';
 import ImportView from './views/ImportView';
 import BOMTreeView from './views/BOMTreeView';
 import WhereUsedView from './views/WhereUsedView';
+import SourcingTrackingView from './views/SourcingTrackingView';
+import SourcingImportView from './views/SourcingImportView';
 import { Item } from './types';
 
 function App() {
-  const [currentView, setCurrentView] = useState<'dashboard' | 'items' | 'add-item' | 'edit-item' | 'bom' | 'bom-tree' | 'production' | 'adjust-stock' | 'forecasting' | 'pipeline' | 'mrp' | 'mrp-engine-mrp' | 'import' | 'where-used'>('dashboard');
+  const [currentView, setCurrentView] = useState<'dashboard' | 'items' | 'add-item' | 'edit-item' | 'bom' | 'bom-tree' | 'production' | 'adjust-stock' | 'forecasting' | 'pipeline' | 'mrp' | 'mrp-engine-mrp' | 'import' | 'where-used' | 'sourcing-tracking' | 'sourcing-import'>('dashboard');
   const [editingItem, setEditingItem] = useState<Item | undefined>(undefined);
   const [selectedBOMItemId, setSelectedBOMItemId] = useState<number | ''>('');
 
@@ -111,6 +113,22 @@ function App() {
             onCancel={() => setCurrentView('items')} 
           />
         );
+      case 'sourcing-tracking':
+        return (
+          <div className="view-container">
+            <div className="view-actions" style={{ marginBottom: '10px' }}>
+              <button className="btn" onClick={() => setCurrentView('sourcing-import')}>↑ Bulk Import Sourcing</button>
+            </div>
+            <SourcingTrackingView />
+          </div>
+        );
+      case 'sourcing-import':
+        return (
+          <SourcingImportView 
+            onComplete={() => setCurrentView('sourcing-tracking')} 
+            onCancel={() => setCurrentView('sourcing-tracking')} 
+          />
+        );
       default:
         return <div>View not found</div>;
     }
@@ -143,6 +161,7 @@ function App() {
               <li className={currentView === 'mrp-engine-mrp' ? 'active' : ''} onClick={() => setCurrentView('mrp-engine-mrp')}>MRP Engine (MRP)</li>
             </ul>
           </li>
+          <li className={currentView === 'sourcing-tracking' ? 'active' : ''} onClick={() => setCurrentView('sourcing-tracking')}>Sourcing Tracking</li>
         </ul>
       </nav>
       <div className="main-layout">

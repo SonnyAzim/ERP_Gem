@@ -32,4 +32,10 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Cleanup
   clearDatabase: (type) => ipcRenderer.invoke('clear-database', type),
   onImportProgress: (callback) => ipcRenderer.on('import-progress', (event, data) => callback(data)),
+  // Sourcing Tracking
+  getSourcingTracking: () => ipcRenderer.invoke('get-sourcing-tracking'),
+  addSourcingTracking: (data) => ipcRenderer.invoke('add-sourcing-tracking', data),
+  updateSourcingTracking: (data) => ipcRenderer.invoke('update-sourcing-tracking', data),
+  deleteSourcingTracking: (id) => ipcRenderer.invoke('delete-sourcing-tracking', id),
+  bulkAddSourcingTracking: (rows) => ipcRenderer.invoke('bulk-add-sourcing-tracking', rows),
 });
